@@ -26,6 +26,8 @@ namespace MiniSupermarket.WinForms
     // Lớp dịch vụ hỗ trợ gọi API đăng nhập và gọi dữ liệu có gắn kèm Bearer Token
     public static class ApiClientService
     {
+        public static string LastErrorMessage { get; private set; } = string.Empty;
+
         private static HttpClient CreateClient()
         {
             return new HttpClient(new HttpClientHandler
@@ -40,16 +42,35 @@ namespace MiniSupermarket.WinForms
         // Hàm gọi API đăng nhập lấy Token và Role
         public static async Task<bool> LoginAsync(string username, string password)
         {
+            LastErrorMessage = string.Empty;
             using var client = CreateClient();
             var loginObj = new { Username = username, Password = password };
             var response = await client.PostAsJsonAsync("auth/login", loginObj);
+            var jsonString = await response.Content.ReadAsStringAsync();
             if (response.IsSuccessStatusCode)
             {
-                var jsonString = await response.Content.ReadAsStringAsync();
                 using var doc = JsonDocument.Parse(jsonString);
                 SessionManager.JwtToken = doc.RootElement.GetProperty("token").GetString() ?? string.Empty;
                 SessionManager.CurrentRole = doc.RootElement.GetProperty("role").GetString() ?? string.Empty;
                 return true;
+            }
+
+            try
+            {
+                using var errDoc = JsonDocument.Parse(jsonString);
+                if (errDoc.RootElement.TryGetProperty("message", out var msg))
+                {
+                    LastErrorMessage = msg.GetString() ?? string.Empty;
+                }
+            }
+            catch
+            {
+                // Bỏ qua nếu response không phải JSON
+            }
+
+            if (string.IsNullOrWhiteSpace(LastErrorMessage))
+            {
+                LastErrorMessage = "Sai tài khoản hoặc mật khẩu!";
             }
 
             return false;

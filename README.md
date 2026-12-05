@@ -1,6 +1,6 @@
 # Mini-SuperMarket-DoGiaBao
 
-Hệ thống **Quản lý Siêu thị Mini** gồm Backend RESTful Web API (`MiniSupermarket.API`) và ứng dụng Desktop Client (`MiniSupermarket.WinForms`) được xây dựng trên **.NET 8.0**, tích hợp **bảo mật JWT (Stateless Authentication), phân quyền theo Role (`Admin` / `Cashier`) và kiểm tra dữ liệu đầu vào bằng Data Annotations**.
+Hệ thống **Quản lý Siêu thị Mini** gồm Backend RESTful Web API (`MiniSupermarket.API`) và ứng dụng Desktop Client (`MiniSupermarket.WinForms`) được xây dựng trên **.NET 8.0**, tích hợp **bảo mật JWT (Stateless Authentication), phân quyền theo Role (`Admin` / `Cashier`), Data Annotations Validation và phân hệ Quản lý Người dùng (`Users`) đồng bộ với `AuthController`**.
 
 ## Cấu trúc Solution
 
@@ -13,10 +13,14 @@ Mini-SuperMarket-DoGiaBao/
 │   ├── Controllers/
 │   │   ├── AuthController.cs
 │   │   ├── CategoriesController.cs
-│   │   └── CustomersController.cs
+│   │   ├── CustomersController.cs
+│   │   └── UsersController.cs
+│   ├── Data/
+│   │   └── UserStore.cs
 │   ├── Models/
 │   │   ├── Category.cs
-│   │   └── Customer.cs
+│   │   ├── Customer.cs
+│   │   └── User.cs
 │   ├── Properties/
 │   │   └── launchSettings.json
 │   ├── appsettings.json
@@ -27,18 +31,20 @@ Mini-SuperMarket-DoGiaBao/
     ├── FormMain.cs / FormMain.Designer.cs
     ├── FormCategoryManagement.cs / FormCategoryManagement.Designer.cs
     ├── FormCustomerManagement.cs / FormCustomerManagement.Designer.cs
+    ├── FormUserManagement.cs / FormUserManagement.Designer.cs
     └── Program.cs
 ```
 
-## Bảo mật JWT & Tài khoản Kiểm thử
+## Bảo mật JWT & Tài khoản Kiểm thử (`UserStore`)
 
-- **Xác thực JWT Bearer:** Tất cả endpoint nghiệp vụ (`Categories` và `Customers`) yêu cầu header `Authorization: Bearer <token>` (ký `HS256`, thời hạn 2 giờ). Swagger UI (`https://localhost:7123/swagger`) có sẵn nút **Authorize** để dán `Bearer <token>` kiểm thử trực tiếp.
-- **Tài khoản mẫu (`POST /api/auth/login`):**
+- **Xác thực JWT Bearer:** Tất cả endpoint nghiệp vụ (`Categories`, `Customers`, `Users`) yêu cầu header `Authorization: Bearer <token>` (ký `HS256`, thời hạn 2 giờ). Swagger UI (`https://localhost:7123/swagger`) có sẵn nút **Authorize** để dán `Bearer <token>` kiểm thử trực tiếp.
+- **Tài khoản mẫu trong `UserStore.Users` (`POST /api/auth/login`):**
 
-| Tài khoản | Mật khẩu | Vai trò (`Role`) | Quyền hạn |
-|---|---|---|---|
-| `admin` | `123456` | `Admin` | Toàn quyền: Nhóm hàng, Dashboard Admin, POS, Xem/Tìm/Thêm/Sửa/Xóa Khách hàng |
-| `cashier` | `123456` | `Cashier` | Nhóm hàng, POS Thu ngân, Xem/Tìm/Thêm/Sửa Khách hàng (bị chặn khi Xóa KH & vào Dashboard Admin) |
+| ID | Tài khoản | Mật khẩu | Họ và tên | Vai trò (`Role`) | Trạng thái | Quyền hạn |
+|---|---|---|---|---|---|---|
+| `1` | `admin` | `123456` | Quản trị viên hệ thống | `Admin` | Hoạt động | Toàn quyền: Nhóm hàng, Dashboard Admin, POS, Khách hàng, **Quản lý Người dùng** |
+| `2` | `cashier` | `123456` | Nhân viên Thu ngân 1 | `Cashier` | Hoạt động | Nhóm hàng, POS Thu ngân, Xem/Tìm/Thêm/Sửa Khách hàng (khóa Xóa KH & Quản lý Người dùng) |
+| `3` | `cashier2` | `123456` | Nhân viên Thu ngân 2 | `Cashier` | Hoạt động | Tương tự `cashier` |
 
 ## Danh sách API Endpoints
 
@@ -47,7 +53,7 @@ Base URL (HTTPS Development): `https://localhost:7123` (Swagger UI: `https://loc
 ### 1. Xác thực (`AuthController`)
 | Phương thức | Endpoint | Quyền | Mô tả |
 |---|---|---|---|
-| `POST` | `/api/auth/login` | Public | Đăng nhập (`admin`/`123456` hoặc `cashier`/`123456`), trả `{ success, token, role }` hoặc `401 Unauthorized` |
+| `POST` | `/api/auth/login` | Public | Tra cứu từ `UserStore.Users`, trả `200 OK` `{ success, token, role }`, `401` nếu sai tài khoản/mật khẩu, `403` nếu `IsActive == false` |
 
 ### 2. Phân hệ Nhóm hàng (`CategoriesController` — `[Authorize]`)
 | Phương thức | Endpoint | Quyền | Mô tả |
@@ -71,17 +77,22 @@ Base URL (HTTPS Development): `https://localhost:7123` (Swagger UI: `https://loc
 | `PUT` | `/api/customers/{id}` | `Admin`, `Cashier` | Cập nhật 5 trường thông tin khách hàng (`204 NoContent` / `404 NotFound`) |
 | `DELETE` | `/api/customers/{id}` | **`Admin`** | Xóa khách hàng theo ID (`403 Forbidden` nếu là `Cashier`, `204 NoContent` nếu là `Admin`) |
 
-### Ràng buộc Data Annotations trên `Customer`
-- `CustomerName`: `[Required]`, `[StringLength(100, MinimumLength = 2)]`
-- `PhoneNumber`: `[Required]`, `[RegularExpression(@"^0\d{9}$")]` (gồm 10 chữ số, bắt đầu bằng `0`)
-- `Address`: `[StringLength(250)]`
-- `RewardPoints`: `[Range(0, 1000000)]`
+### 4. Phân hệ Quản lý Người dùng (`UsersController` — `[Authorize(Roles = "Admin")]`)
+| Phương thức | Endpoint | Quyền | Mô tả |
+|---|---|---|---|
+| `GET` | `/api/users` | **`Admin`** | Lấy danh sách người dùng (`UserResponseDto`, ẩn `Password`) |
+| `GET` | `/api/users/{id}` | **`Admin`** | Lấy chi tiết người dùng theo ID (`404` nếu không tồn tại) |
+| `GET` | `/api/users/search?keyword=...` | **`Admin`** | Tìm kiếm theo `Username` hoặc `FullName` (`400` nếu từ khóa rỗng) |
+| `POST` | `/api/users` | **`Admin`** | Tạo người dùng mới (`400` nếu sai Validation/Role, `409 Conflict` nếu trùng `Username`, `201 Created`) |
+| `PUT` | `/api/users/{id}` | **`Admin`** | Cập nhật `FullName`, `Role`, `IsActive` (chỉ đổi `Password` khi nhập mật khẩu >= 6 ký tự) |
+| `DELETE` | `/api/users/{id}` | **`Admin`** | Xóa người dùng (`400 BadRequest` nếu xóa `admin` mặc định hoặc tài khoản đang đăng nhập) |
 
 ## WinForms Client (`SessionManager`, `FormLogin` & Phân quyền Giao diện)
 
 - **`SessionManager` & `ApiClientService`:** Lưu trữ `JwtToken` và `CurrentRole` dùng chung giữa các Form, tự động gắn header `Authorization: Bearer <token>` cho mọi yêu cầu HTTP.
 - **`FormLogin`:** Màn hình khởi chạy mặc định (`Program.cs`), xác thực qua `POST /api/auth/login` trước khi mở `FormMain` (hỗ trợ nút **Đăng xuất** để chuyển đổi tài khoản `admin` / `cashier`).
-- **`FormCategoryManagement` & `FormCustomerManagement`:** Dùng `GetAuthenticatedClient()` gắn Bearer Token cho toàn bộ thao tác CRUD/Tìm kiếm; riêng `FormCustomerManagement` tự động khóa nút **Xóa** (`Xóa (Chỉ Admin)`) khi đăng nhập bằng quyền `Cashier`.
+- **`FormMain`:** Hiển thị vai trò đang đăng nhập và khóa nút **Quản lý Người dùng** (`"Quản lý Người dùng (Chỉ Admin)"`) nếu `CurrentRole != "Admin"`.
+- **`FormCategoryManagement`, `FormCustomerManagement` & `FormUserManagement`:** Dùng `GetAuthenticatedClient()` gắn Bearer Token cho toàn bộ thao tác CRUD/Tìm kiếm; `FormUserManagement` hỗ trợ tạo/cập nhật/khóa/xóa tài khoản (để trống ô Mật khẩu khi Sửa nếu không muốn đổi mật khẩu).
 
 ## Hướng dẫn chạy song song Backend API & WinForms Client
 

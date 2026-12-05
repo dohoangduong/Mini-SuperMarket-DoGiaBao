@@ -20,6 +20,7 @@ namespace MiniSupermarket.WinForms
             pnlMenu = new Panel();
             btnOpenCategories = new Button();
             btnOpenCustomers = new Button();
+            btnUserManagement = new Button();
             btnLogout = new Button();
 
             pnlMenu.SuspendLayout();
@@ -50,10 +51,11 @@ namespace MiniSupermarket.WinForms
             pnlMenu.BorderStyle = BorderStyle.FixedSingle;
             pnlMenu.Controls.Add(btnOpenCategories);
             pnlMenu.Controls.Add(btnOpenCustomers);
+            pnlMenu.Controls.Add(btnUserManagement);
             pnlMenu.Controls.Add(btnLogout);
             pnlMenu.Location = new Point(36, 98);
             pnlMenu.Name = "pnlMenu";
-            pnlMenu.Size = new Size(448, 246);
+            pnlMenu.Size = new Size(448, 314);
             pnlMenu.TabIndex = 2;
 
             // btnOpenCategories
@@ -86,6 +88,21 @@ namespace MiniSupermarket.WinForms
             btnOpenCustomers.UseVisualStyleBackColor = false;
             btnOpenCustomers.Click += btnOpenCustomers_Click;
 
+            // btnUserManagement
+            btnUserManagement.BackColor = Color.FromArgb(79, 70, 229);
+            btnUserManagement.Cursor = Cursors.Hand;
+            btnUserManagement.FlatAppearance.BorderSize = 0;
+            btnUserManagement.FlatStyle = FlatStyle.Flat;
+            btnUserManagement.Font = new Font("Segoe UI", 11F, FontStyle.Bold);
+            btnUserManagement.ForeColor = Color.White;
+            btnUserManagement.Location = new Point(34, 156);
+            btnUserManagement.Name = "btnUserManagement";
+            btnUserManagement.Size = new Size(378, 50);
+            btnUserManagement.TabIndex = 2;
+            btnUserManagement.Text = "Quản lý Người dùng";
+            btnUserManagement.UseVisualStyleBackColor = false;
+            btnUserManagement.Click += btnUserManagement_Click;
+
             // btnLogout
             btnLogout.BackColor = Color.FromArgb(220, 38, 38);
             btnLogout.Cursor = Cursors.Hand;
@@ -93,10 +110,10 @@ namespace MiniSupermarket.WinForms
             btnLogout.FlatStyle = FlatStyle.Flat;
             btnLogout.Font = new Font("Segoe UI", 10.5F, FontStyle.Bold);
             btnLogout.ForeColor = Color.White;
-            btnLogout.Location = new Point(34, 166);
+            btnLogout.Location = new Point(34, 232);
             btnLogout.Name = "btnLogout";
             btnLogout.Size = new Size(378, 44);
-            btnLogout.TabIndex = 2;
+            btnLogout.TabIndex = 3;
             btnLogout.Text = "Đăng xuất";
             btnLogout.UseVisualStyleBackColor = false;
             btnLogout.Click += btnLogout_Click;
@@ -105,7 +122,7 @@ namespace MiniSupermarket.WinForms
             AutoScaleDimensions = new SizeF(7F, 15F);
             AutoScaleMode = AutoScaleMode.Font;
             BackColor = Color.FromArgb(248, 250, 252);
-            ClientSize = new Size(520, 376);
+            ClientSize = new Size(520, 444);
             Controls.Add(lblTitle);
             Controls.Add(lblSubtitle);
             Controls.Add(pnlMenu);
@@ -126,6 +143,7 @@ namespace MiniSupermarket.WinForms
         private Panel pnlMenu = null!;
         private Button btnOpenCategories = null!;
         private Button btnOpenCustomers = null!;
+        private Button btnUserManagement = null!;
         private Button btnLogout = null!;
     }
 }

@@ -1,5 +1,6 @@
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.IdentityModel.Tokens;
+using MiniSupermarket.API.Data;
 using System.IdentityModel.Tokens.Jwt;
 using System.Security.Claims;
 using System.Text;
@@ -17,22 +18,26 @@ namespace MiniSupermarket.API.Controllers
             _configuration = configuration;
         }
 
-        // Endpoint Đăng nhập: POST /api/auth/login
+        // Endpoint Đăng nhập: POST /api/auth/login (tra cứu trực tiếp từ UserStore.Users)
         [HttpPost("login")]
         public IActionResult Login([FromBody] LoginRequestDto request)
         {
-            if (request.Username == "admin" && request.Password == "123456")
+            var user = UserStore.Users.FirstOrDefault(u =>
+                u.Username.Equals(request.Username, StringComparison.OrdinalIgnoreCase)
+                && u.Password == request.Password);
+
+            if (user == null)
             {
-                var token = GenerateJwtToken(request.Username, "Admin");
-                return Ok(new { success = true, token, role = "Admin" });
-            }
-            else if (request.Username == "cashier" && request.Password == "123456")
-            {
-                var token = GenerateJwtToken(request.Username, "Cashier");
-                return Ok(new { success = true, token, role = "Cashier" });
+                return Unauthorized(new { success = false, message = "Sai tài khoản hoặc mật khẩu!" });
             }
 
-            return Unauthorized(new { success = false, message = "Sai tài khoản hoặc mật khẩu!" });
+            if (!user.IsActive)
+            {
+                return StatusCode(StatusCodes.Status403Forbidden, new { success = false, message = "Tài khoản đã bị khóa!" });
+            }
+
+            var token = GenerateJwtToken(user.Username, user.Role);
+            return Ok(new { success = true, token, role = user.Role });
         }
 
         // Hàm phụ trợ: Sinh chuỗi JWT Token có chữ ký bảo mật HS256

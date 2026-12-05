@@ -13,6 +13,13 @@ namespace MiniSupermarket.WinForms
         {
             lblSubtitle.Text = $"Đang đăng nhập với quyền: {SessionManager.CurrentRole}";
             Text = $"Mini Supermarket - Trang chủ ({SessionManager.CurrentRole})";
+
+            if (SessionManager.CurrentRole != "Admin")
+            {
+                btnUserManagement.Enabled = false;
+                btnUserManagement.BackColor = Color.FromArgb(148, 163, 184);
+                btnUserManagement.Text = "Quản lý Người dùng (Chỉ Admin)";
+            }
         }
 
         private void btnOpenCategories_Click(object? sender, EventArgs e)
@@ -25,11 +32,16 @@ namespace MiniSupermarket.WinForms
             OpenOrActivateForm<FormCustomerManagement>();
         }
 
+        private void btnUserManagement_Click(object? sender, EventArgs e)
+        {
+            OpenOrActivateForm<FormUserManagement>();
+        }
+
         private void btnLogout_Click(object? sender, EventArgs e)
         {
             foreach (var form in Application.OpenForms.Cast<Form>().ToList())
             {
-                if (form is FormCategoryManagement || form is FormCustomerManagement)
+                if (form is FormCategoryManagement || form is FormCustomerManagement || form is FormUserManagement)
                 {
                     form.Close();
                 }
