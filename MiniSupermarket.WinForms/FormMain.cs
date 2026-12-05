@@ -2,9 +2,17 @@ namespace MiniSupermarket.WinForms
 {
     public partial class FormMain : Form
     {
+        public bool IsLoggingOut { get; private set; }
+
         public FormMain()
         {
             InitializeComponent();
+        }
+
+        private void FormMain_Load(object? sender, EventArgs e)
+        {
+            lblSubtitle.Text = $"Đang đăng nhập với quyền: {SessionManager.CurrentRole}";
+            Text = $"Mini Supermarket - Trang chủ ({SessionManager.CurrentRole})";
         }
 
         private void btnOpenCategories_Click(object? sender, EventArgs e)
@@ -15,6 +23,21 @@ namespace MiniSupermarket.WinForms
         private void btnOpenCustomers_Click(object? sender, EventArgs e)
         {
             OpenOrActivateForm<FormCustomerManagement>();
+        }
+
+        private void btnLogout_Click(object? sender, EventArgs e)
+        {
+            foreach (var form in Application.OpenForms.Cast<Form>().ToList())
+            {
+                if (form is FormCategoryManagement || form is FormCustomerManagement)
+                {
+                    form.Close();
+                }
+            }
+
+            SessionManager.Clear();
+            IsLoggingOut = true;
+            Close();
         }
 
         private static void OpenOrActivateForm<T>() where T : Form, new()

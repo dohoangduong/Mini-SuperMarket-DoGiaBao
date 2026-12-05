@@ -215,7 +215,7 @@ namespace MiniSupermarket.WinForms
             btnDelete.ForeColor = Color.White;
             btnDelete.Location = new Point(394, 150);
             btnDelete.Name = "btnDelete";
-            btnDelete.Size = new Size(125, 34);
+            btnDelete.Size = new Size(155, 34);
             btnDelete.TabIndex = 14;
             btnDelete.Text = "Xóa";
             btnDelete.UseVisualStyleBackColor = false;
@@ -228,7 +228,7 @@ namespace MiniSupermarket.WinForms
             btnLoad.FlatStyle = FlatStyle.Flat;
             btnLoad.Font = new Font("Segoe UI", 9.5F, FontStyle.Bold);
             btnLoad.ForeColor = Color.White;
-            btnLoad.Location = new Point(531, 150);
+            btnLoad.Location = new Point(561, 150);
             btnLoad.Name = "btnLoad";
             btnLoad.Size = new Size(125, 34);
             btnLoad.TabIndex = 15;

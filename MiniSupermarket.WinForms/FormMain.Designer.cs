@@ -20,6 +20,7 @@ namespace MiniSupermarket.WinForms
             pnlMenu = new Panel();
             btnOpenCategories = new Button();
             btnOpenCustomers = new Button();
+            btnLogout = new Button();
 
             pnlMenu.SuspendLayout();
             SuspendLayout();
@@ -35,13 +36,13 @@ namespace MiniSupermarket.WinForms
             lblTitle.TextAlign = ContentAlignment.MiddleCenter;
 
             // lblSubtitle
-            lblSubtitle.Font = new Font("Segoe UI", 9.5F);
-            lblSubtitle.ForeColor = Color.FromArgb(100, 116, 139);
+            lblSubtitle.Font = new Font("Segoe UI", 9.5F, FontStyle.Bold);
+            lblSubtitle.ForeColor = Color.FromArgb(15, 118, 110);
             lblSubtitle.Location = new Point(24, 62);
             lblSubtitle.Name = "lblSubtitle";
             lblSubtitle.Size = new Size(472, 24);
             lblSubtitle.TabIndex = 1;
-            lblSubtitle.Text = "Chọn phân hệ nghiệp vụ để thao tác với Web API (https://localhost:7123)";
+            lblSubtitle.Text = "Đang đăng nhập với quyền: -";
             lblSubtitle.TextAlign = ContentAlignment.MiddleCenter;
 
             // pnlMenu
@@ -49,9 +50,10 @@ namespace MiniSupermarket.WinForms
             pnlMenu.BorderStyle = BorderStyle.FixedSingle;
             pnlMenu.Controls.Add(btnOpenCategories);
             pnlMenu.Controls.Add(btnOpenCustomers);
-            pnlMenu.Location = new Point(36, 106);
+            pnlMenu.Controls.Add(btnLogout);
+            pnlMenu.Location = new Point(36, 98);
             pnlMenu.Name = "pnlMenu";
-            pnlMenu.Size = new Size(448, 172);
+            pnlMenu.Size = new Size(448, 246);
             pnlMenu.TabIndex = 2;
 
             // btnOpenCategories
@@ -61,7 +63,7 @@ namespace MiniSupermarket.WinForms
             btnOpenCategories.FlatStyle = FlatStyle.Flat;
             btnOpenCategories.Font = new Font("Segoe UI", 11F, FontStyle.Bold);
             btnOpenCategories.ForeColor = Color.White;
-            btnOpenCategories.Location = new Point(34, 26);
+            btnOpenCategories.Location = new Point(34, 24);
             btnOpenCategories.Name = "btnOpenCategories";
             btnOpenCategories.Size = new Size(378, 50);
             btnOpenCategories.TabIndex = 0;
@@ -76,7 +78,7 @@ namespace MiniSupermarket.WinForms
             btnOpenCustomers.FlatStyle = FlatStyle.Flat;
             btnOpenCustomers.Font = new Font("Segoe UI", 11F, FontStyle.Bold);
             btnOpenCustomers.ForeColor = Color.White;
-            btnOpenCustomers.Location = new Point(34, 94);
+            btnOpenCustomers.Location = new Point(34, 90);
             btnOpenCustomers.Name = "btnOpenCustomers";
             btnOpenCustomers.Size = new Size(378, 50);
             btnOpenCustomers.TabIndex = 1;
@@ -84,11 +86,26 @@ namespace MiniSupermarket.WinForms
             btnOpenCustomers.UseVisualStyleBackColor = false;
             btnOpenCustomers.Click += btnOpenCustomers_Click;
 
+            // btnLogout
+            btnLogout.BackColor = Color.FromArgb(220, 38, 38);
+            btnLogout.Cursor = Cursors.Hand;
+            btnLogout.FlatAppearance.BorderSize = 0;
+            btnLogout.FlatStyle = FlatStyle.Flat;
+            btnLogout.Font = new Font("Segoe UI", 10.5F, FontStyle.Bold);
+            btnLogout.ForeColor = Color.White;
+            btnLogout.Location = new Point(34, 166);
+            btnLogout.Name = "btnLogout";
+            btnLogout.Size = new Size(378, 44);
+            btnLogout.TabIndex = 2;
+            btnLogout.Text = "Đăng xuất";
+            btnLogout.UseVisualStyleBackColor = false;
+            btnLogout.Click += btnLogout_Click;
+
             // FormMain
             AutoScaleDimensions = new SizeF(7F, 15F);
             AutoScaleMode = AutoScaleMode.Font;
             BackColor = Color.FromArgb(248, 250, 252);
-            ClientSize = new Size(520, 320);
+            ClientSize = new Size(520, 376);
             Controls.Add(lblTitle);
             Controls.Add(lblSubtitle);
             Controls.Add(pnlMenu);
@@ -98,6 +115,7 @@ namespace MiniSupermarket.WinForms
             Name = "FormMain";
             StartPosition = FormStartPosition.CenterScreen;
             Text = "Mini Supermarket - Trang chủ";
+            Load += FormMain_Load;
 
             pnlMenu.ResumeLayout(false);
             ResumeLayout(false);
@@ -108,5 +126,6 @@ namespace MiniSupermarket.WinForms
         private Panel pnlMenu = null!;
         private Button btnOpenCategories = null!;
         private Button btnOpenCustomers = null!;
+        private Button btnLogout = null!;
     }
 }
